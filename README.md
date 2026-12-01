@@ -105,12 +105,12 @@ Sans compte, tout fonctionne comme avant, avec les réglages dans le lien.
 | Twitch | Chat (sans compte), follows, points de chaîne, abonnés, clips, début et fin du live | Non |
 | OBS (obs-websocket) | Micro et Replay Buffer (Rewind), panneau de contrôle, scènes | Non |
 | Discord | Webhook : annonces, récap, gagnants, messages des modos | Non |
-| Last.fm : Spotify, Deezer, YouTube Music, Apple Music | Morceau en cours (scrobbling natif ou extension Web Scrobbler) | Non |
+| Last.fm : Spotify, Deezer, YouTube Music, Apple Music | Morceau en cours (scrobbling natif ou extension Web Scrobbler) | La clé API Last.fm de chaque streamer (Last.fm l'exige d'un compte Pro depuis le 1er décembre 2026) |
 | Spotify en direct | Morceau en cours avec la progression (connexion PKCE, sans secret) | L'application Spotify de chaque streamer (Spotify l'exige d'un compte Premium) |
 | StreamElements, Streamlabs | Dons en direct | Non |
 | Ko-fi, et tout service à webhook | Dons en direct via le relais | Relais Cloudflare gratuit (`relay/`) |
 
-Toutes les clés publiques (Client ID Twitch, clé API Last.fm, adresse du relais) se règlent dans `js/config.js`.
+Toutes les clés publiques (Client ID Twitch, adresse du relais) se règlent dans `js/config.js`.
 
 ## Dons automatiques du subathon
 

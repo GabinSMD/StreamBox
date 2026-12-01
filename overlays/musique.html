@@ -97,13 +97,29 @@ async function pollSpotify() {
 async function pollLastfm() {
   try {
     const key = c.lfmkey || SB_CONFIG.lastfmApiKey;
-    const r = await fetch(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(c.lastfm)}&api_key=${key}&format=json&limit=1`);
+    const r = await fetch(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(c.lastfm)}&api_key=${encodeURIComponent(key)}&format=json&limit=1`);
     const d = await r.json();
+    // Erreurs durables (pseudo inconnu, clé refusée…) : message à l'écran. Les autres (débit, panne passagère) : on garde l'affichage et on réessaie.
+    if (d.error) return [6, 10, 17, 26, 33].includes(d.error) ? lastfmError(d) : console.warn('Last.fm :', d.error, d.message);
+    lastfmError(null);
     const t = d.recenttracks && [].concat(d.recenttracks.track || [])[0];
     if (!t || !(t['@attr'] && t['@attr'].nowplaying === 'true')) return show(null);
     const img = (t.image || []).map((i) => i['#text']).filter((u) => u && !/2a96cbd8b46e442fc41c2b86b821562f/.test(u)).pop(); // ignore l'image « vide » de Last.fm
     show({ source: 'Last.fm', title: t.name, artist: t.artist && (t.artist['#text'] || t.artist.name), album: t.album && t.album['#text'], art: img || '', url: t.url, duration: 0, progress: 0, at: Date.now(), playing: true });
   } catch (e) { console.warn(e.message); }
+}
+
+// Erreur de Last.fm (clé refusée, pseudo inconnu…) : affichée dans l'overlay au lieu de rester vide
+let lfmHint = null;
+function lastfmError(d) {
+  if (!d) { if (lfmHint) { lfmHint.remove(); lfmHint = null; } return; }
+  console.warn('Last.fm :', d.error, d.message);
+  const msg = d.error === 33 ? SB.t('Last.fm refuse la clé API : depuis le 1er décembre 2026, le compte qui possède la clé doit avoir Last.fm Pro.')
+    : d.error === 10 || d.error === 26 ? SB.t('Last.fm refuse la clé API (clé invalide ou suspendue) : vérifie-la dans l’outil Musique.')
+    : SB.t('Last.fm répond : {0}', [d.message || d.error]); // 6 : pseudo inconnu, 17 : profil privé
+  if (!lfmHint) { lfmHint = SB.el('div', 'sb-hint', ''); document.body.appendChild(lfmHint); }
+  lfmHint.textContent = 'StreamBox : ' + msg;
+  show(null);
 }
 
 /* ---------- Journal des musiques (pour l'extension « Musiques des redifs ») ---------- */
@@ -125,7 +141,7 @@ if (c.demo) {
   const next = () => { const [title, artist, duration] = demo[i++ % demo.length]; show({ title, artist, art: '', duration, progress: 20000, at: Date.now(), playing: true }); };
   next(); setInterval(next, 6000);
 } else if (c.source === 'lastfm' && c.lastfm && !(c.lfmkey || SB_CONFIG.lastfmApiKey)) {
-  document.body.appendChild(SB.el('div', 'sb-hint', 'StreamBox : ' + SB.t('il manque une clé API Last.fm (gratuite, sur last.fm/api) : mets-la dans les réglages de l’overlay.')));
+  document.body.appendChild(SB.el('div', 'sb-hint', 'StreamBox : ' + SB.t('il manque ta clé API Last.fm : crée-la sur last.fm/api/account/create (compte Last.fm Pro) et colle-la dans l’outil Musique.')));
 } else if (c.source === 'lastfm' && c.lastfm) { pollLastfm(); setInterval(pollLastfm, Math.max(5, c.poll) * 1000); }
 else if (c.source === 'spotify' && (c.spotify || new URLSearchParams(location.search).get('o'))) { pollSpotify(); setInterval(pollSpotify, Math.max(2, c.poll) * 1000); }
 else {
