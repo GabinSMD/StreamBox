@@ -10,7 +10,7 @@ window.SB_CONFIG = {
   // Spotify : pas d'application commune (Spotify exige un compte Premium pour ouvrir son API).
   // Chaque streamer utilise sa propre application, ou Last.fm (gratuit).
   // Last.fm (overlay Musique : Deezer, YouTube Music, Apple Music…) : https://www.last.fm/api/account/create
-  lastfmApiKey: '',
+  lastfmApiKey: '92eebc510a0768029b6c8de19ad4d65b',
   // Relais StreamBox (dons Ko-fi, musiques des redifs) : voir relay/README.md
   relayUrl: 'https://streambox-relay.gabinsmd.workers.dev',
 };
