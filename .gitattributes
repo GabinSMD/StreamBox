@@ -1,0 +1,3 @@
+# La version de js/config.js (?v=… dans les pages) est l'empreinte de ses octets :
+# des fins de ligne converties (CRLF sous Windows) donneraient une autre version.
+js/config.js text eol=lf

@@ -110,7 +110,7 @@ Sans compte, tout fonctionne comme avant, avec les réglages dans le lien.
 | StreamElements, Streamlabs | Dons en direct | Non |
 | Ko-fi, et tout service à webhook | Dons en direct via le relais | Relais Cloudflare gratuit (`relay/`) |
 
-Toutes les clés publiques (Client ID Twitch, adresse du relais) se règlent dans `js/config.js`.
+Toutes les clés publiques (Client ID Twitch, adresse du relais) se règlent dans `js/config.js`. Après chaque modification de ce fichier, lance `node tools/config-version.mjs` : il change le numéro de version (`js/config.js?v=…`) dans toutes les pages, sinon le cache de Cloudflare garde l'ancienne configuration jusqu'à 4 h.
 
 ## Dons automatiques du subathon
 
