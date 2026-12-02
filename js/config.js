@@ -8,9 +8,11 @@
 window.SB_CONFIG = {
   twitchClientId: 'j2u8uxo89sbgljg5ni1v5idwdthf4b',
   // Spotify : pas d'application commune (Spotify exige un compte Premium pour ouvrir son API).
-  // Chaque streamer utilise sa propre application, ou Last.fm (gratuit).
+  // Chaque streamer utilise sa propre application, ou Last.fm.
   // Last.fm (overlay Musique : Deezer, YouTube Music, Apple Music…) : https://www.last.fm/api/account/create
-  lastfmApiKey: '92eebc510a0768029b6c8de19ad4d65b',
+  // Vide : chaque streamer met sa propre clé dans l'outil Musique. Depuis le 1er décembre 2026,
+  // Last.fm n'accepte la lecture du titre en cours que si le compte qui possède la clé a Last.fm Pro.
+  lastfmApiKey: '',
   // Relais StreamBox (dons Ko-fi, musiques des redifs) : voir relay/README.md
   relayUrl: 'https://streambox-relay.gabinsmd.workers.dev',
 };
