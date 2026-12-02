@@ -198,7 +198,8 @@ test('musique : les erreurs de Last.fm s’affichent dans l’overlay, les passa
       return { hints: h.length, hint: h[0] ? h[0].textContent : '', title: document.getElementById('title').textContent, hidden: document.body.classList.contains('np-hide') };
     });
   };
-  await p.goto(`${base}overlays/musique.html?lastfm=pseudo_test&lfmkey=cle_test&poll=60`); await p.waitForTimeout(300);
+  const first = p.waitForResponse(/^https:\/\/ws\.audioscrobbler\.com\//); // premier appel de l'overlay, attendu sans délai fixe
+  await p.goto(`${base}overlays/musique.html?lastfm=pseudo_test&lfmkey=cle_test&poll=60`); await first;
   assert.match(urls[0], /user=pseudo_test&api_key=cle_test/, 'la clé et le pseudo partent à Last.fm');
 
   let s = await state(playing);
