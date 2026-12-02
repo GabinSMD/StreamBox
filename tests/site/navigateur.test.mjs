@@ -183,3 +183,60 @@ test('lien du compte : les dons poussés par le relais arrivent à l’overlay, 
   assert.deepEqual(r, { got: ['Lou'], posted: true, can: true });
   await p.context().close();
 });
+
+test('musique : les erreurs de Last.fm s’affichent dans l’overlay, les passagères non', { skip }, async () => {
+  const p = await page();
+  let reply = { error: 29, message: 'Rate limit exceeded' };
+  const urls = [];
+  await p.route(/^https:\/\/ws\.audioscrobbler\.com\//, (r) => { urls.push(r.request().url()); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(reply) }); });
+  const playing = { recenttracks: { track: [{ name: 'Midnight City', artist: { '#text': 'M83' }, album: { '#text': 'Hurry Up' }, image: [], url: 'https://www.last.fm/x', '@attr': { nowplaying: 'true' } }] } };
+  const state = async (d) => {
+    reply = d;
+    return p.evaluate(async () => {
+      await pollLastfm();
+      const h = document.querySelectorAll('.sb-hint');
+      return { hints: h.length, hint: h[0] ? h[0].textContent : '', title: document.getElementById('title').textContent, hidden: document.body.classList.contains('np-hide') };
+    });
+  };
+  await p.goto(`${base}overlays/musique.html?lastfm=pseudo_test&lfmkey=cle_test&poll=60`); await p.waitForTimeout(300);
+  assert.match(urls[0], /user=pseudo_test&api_key=cle_test/, 'la clé et le pseudo partent à Last.fm');
+
+  let s = await state(playing);
+  assert.deepEqual(s, { hints: 0, hint: '', title: 'Midnight City', hidden: false });
+
+  s = await state({ error: 29, message: 'Rate limit exceeded' });
+  assert.deepEqual(s, { hints: 0, hint: '', title: 'Midnight City', hidden: false }, 'erreur passagère : aucun message, l’affichage reste');
+
+  s = await state({ error: 33, message: 'Pro Required' });
+  assert.equal(s.hints, 1); assert.match(s.hint, /^StreamBox : Last\.fm refuse la clé API : .*Last\.fm Pro/); assert.equal(s.hidden, true);
+
+  for (const error of [10, 26]) {
+    s = await state({ error, message: 'Invalid API key' });
+    assert.equal(s.hints, 1, `erreur ${error} : un seul message, remplacé`);
+    assert.match(s.hint, /clé invalide ou suspendue/, `erreur ${error}`);
+  }
+
+  s = await state({ error: 6, message: 'User not found' });
+  assert.equal(s.hints, 1); assert.equal(s.hint, 'StreamBox : Last.fm répond : User not found');
+
+  s = await state({ error: 29, message: 'Rate limit exceeded' });
+  assert.equal(s.hint, 'StreamBox : Last.fm répond : User not found', 'erreur passagère : le message déjà affiché reste');
+
+  s = await state(playing);
+  assert.deepEqual(s, { hints: 0, hint: '', title: 'Midnight City', hidden: false }, 'retour « en cours de lecture » : message effacé, titre affiché');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+test('musique : sans clé API Last.fm, l’overlay le dit et n’appelle pas Last.fm', { skip }, async () => {
+  const p = await page();
+  let calls = 0;
+  await p.route(/^https:\/\/ws\.audioscrobbler\.com\//, (r) => { calls++; r.abort(); });
+  await p.goto(`${base}overlays/musique.html?lastfm=x`); await p.waitForTimeout(300);
+  const hints = await p.$$eval('.sb-hint', (h) => h.map((e) => e.textContent));
+  assert.equal(hints.length, 1);
+  assert.match(hints[0], /^StreamBox : il manque ta clé API Last\.fm/);
+  assert.equal(calls, 0);
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
