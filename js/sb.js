@@ -545,7 +545,7 @@
     if (obs) { listen(obs); return; }
     const go = () => { const o = new SB.OBS(q.get('obsurl') || 'ws://127.0.0.1:4455', q.get('obspass') || ''); listen(o); o.connect(); SB._remoteObs = o; };
     if (SB.OBS) go();
-    else { const sc = document.createElement('script'); sc.src = new URL('../js/obs.js', location.href).href; sc.onload = go; document.head.appendChild(sc); }
+    else { const sc = document.createElement('script'); sc.src = new URL('../js/obs.js?v=27211ad346', location.href).href; sc.onload = go; document.head.appendChild(sc); }
   };
 
   /* ---------- Discord (webhook, sans serveur) ---------- */
