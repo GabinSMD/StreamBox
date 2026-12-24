@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice">
+<rect width="320" height="240" fill="#2a1d5c"/>
+<polygon points="0,0 120,0 40,240 0,240" fill="#34246f"/>
+<polygon points="232,40 268,20 304,40 304,82 268,102 232,82" fill="#ff5ca8"/><polygon points="268,61 304,40 304,82 268,102" fill="#c93f82"/>
+<polygon points="52,240 72,196 134,172 186,172 248,196 268,240" fill="#8235f7"/><polygon points="160,240 160,186 186,172 248,196 268,240" fill="#6420cf"/>
+<polygon points="140,150 180,150 184,178 160,192 136,178" fill="#c98663"/>
+<polygon points="116,82 160,60 204,82 204,134 180,162 140,162 116,134" fill="#f0b48c"/><polygon points="160,60 204,82 204,134 180,162 160,162" fill="#dd9a72"/>
+<polygon points="108,96 112,62 150,38 192,42 212,66 210,98 196,84 150,80 120,94" fill="#241943"/>
+<path d="M106 112V84L132 40h56l28 44v28" fill="none" stroke="#f1eefa" stroke-width="9" stroke-linejoin="bevel"/>
+<polygon points="96,98 114,92 114,138 96,132" fill="#f1eefa"/><polygon points="224,98 206,92 206,138 224,132" fill="#cfc6ea"/>
+<path d="M105 134v16l28 12" fill="none" stroke="#f1eefa" stroke-width="5"/><rect x="130" y="156" width="16" height="9" fill="#f1eefa"/>
+<rect x="136" y="106" width="9" height="13" fill="#241943"/><rect x="174" y="106" width="9" height="13" fill="#241943"/><path d="M146 138l14 7 14-7" fill="none" stroke="#8a4a35" stroke-width="5"/>
+</svg>

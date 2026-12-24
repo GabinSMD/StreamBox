@@ -151,10 +151,10 @@ Tests (relais, site et navigateur) : `npm install`, `npx playwright install chro
 ## Structure
 
 ```
-index.html            Accueil (outils phares, étapes, panneau des modos, catégories)
+index.html            Accueil : scène de live à composer, du réglage à OBS, outils par moment du live (css/accueil.css)
 outils.html           Catalogue complet des outils : recherche et filtres (type, connexion, plateforme) gardés dans l’adresse
 img/logo.svg          Logo (symbole) ; img/og.png : image de partage ; img/apercus/ : aperçus des cartes du catalogue
-js/catalogue.js       Cartes d’outils communes à l’accueil et au catalogue
+js/catalogue.js       Cartes du catalogue, et registre des outils lu par l’accueil
 js/icons.js           Icônes à la place des emojis de l’interface (sprite img/icons.svg, Lucide, licence ISC)
 outil.html            Configurateur générique (formulaire, lien, aperçu)
 annuaire.html         Annuaire des outils externes
