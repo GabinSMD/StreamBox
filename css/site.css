@@ -630,52 +630,11 @@ ol.sx-list { counter-reset: sx; } ol.sx-list li span::before { counter-increment
   .btn:active, .chip:active, .lv-vote:active, .tool:hover { transform: none; }
 }
 
-/* ---------- Accueil ---------- */
+/* ---------- Grands boutons (l’accueil a sa feuille : css/accueil.css) ---------- */
 .btn-lg { padding: 13px 22px; font-size: 16px; min-height: 48px; }
-.hm-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; padding-top: 64px; padding-bottom: 24px; }
-.hm-hero h1 { font-size: clamp(38px, 5vw, 62px); line-height: 1.04; margin: 0 0 18px; }
-.hm-lead { font-size: 19px; color: var(--muted); margin: 0 0 28px; max-width: 34ch; }
-.hm-hero .hero-cta { justify-content: flex-start; }
 .btn-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--accent-ink); }
 .btn-link:hover { color: var(--accent-ink); }
-.hm-facts { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 15px; }
-.hm-shot { margin: 0; min-width: 0; }
-.hm-shot img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--field-line); }
-.hm-shot figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; }
-.hm-sec { margin-top: 96px; }
-.hm-sec h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.1; margin: 0 0 20px; }
-.hm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-.hm-more { color: var(--accent-ink); font-weight: 600; text-underline-offset: 4px; }
-.hm-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.hm-band { background: var(--bg2); border-block: 1px solid var(--line); padding: 64px 0; }
-.hm-steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding: 0; margin: 0; }
-.hm-steps li { counter-increment: step; }
-.hm-steps li::before { content: counter(step); display: block; font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; color: var(--accent-ink); margin-bottom: 14px; }
-.hm-steps b { display: block; font-size: 18px; margin-bottom: 6px; }
-.hm-steps span { color: var(--muted); }
-.hm-split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; }
-.hm-split p { color: var(--muted); font-size: 17px; margin: 0 0 22px; }
-.hm-cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.hm-cat { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-decoration: none; color: inherit; transition: border-color .15s, background .15s; }
-.hm-cat:hover { border-color: var(--accent); background: var(--card-h); }
-.hm-cat-top { display: flex; align-items: center; font-weight: 700; }
-.hm-cat-top .ic { color: var(--accent-ink); }
-.hm-cat > span:not(.hm-cat-top) { color: var(--muted); font-size: 14px; flex: 1; }
-.hm-cat small { color: var(--accent-ink); font-weight: 600; font-size: 13px; }
-.home .oss { margin-top: 0; }
 .cat-nav .chip small { color: var(--muted); font-weight: 600; margin-left: 2px; }
-@media (max-width: 960px) {
-  .hm-hero, .hm-split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .hm-hero { padding-top: 40px; }
-  .hm-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hm-steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .hm-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hm-sec { margin-top: 72px; }
-}
-@media (max-width: 600px) {
-  .hm-top, .hm-cats { grid-template-columns: minmax(0, 1fr); }
-  .hm-hero .hero-cta .btn { flex: 1 1 100%; justify-content: center; }
-}
 
 /* ---------- Mon espace : barre latérale des écrans du streamer ---------- */
 .esp { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; max-width: 1400px; margin: 0 auto; padding: 0 16px; align-items: start; }

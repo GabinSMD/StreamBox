@@ -1,4 +1,4 @@
-/* Cartes d'outils, communes à l'accueil (outils phares) et au catalogue complet (outils.html).
+/* Cartes d'outils du catalogue complet (outils.html), et registre commun avec l’accueil.
  * Chaque outil reçoit des métadonnées déduites du registre (js/tools.js) pour la recherche et les filtres :
  * type (overlay OBS, page web, extension), connexion Twitch nécessaire ou non, plateformes. */
 (function () {
@@ -18,7 +18,7 @@
   const KIND = { overlay: 'Overlay OBS', page: 'Page web', extension: 'Extension' };
   const hrefOf = (t) => t.href || 'outil.html?id=' + t.id;
   const icon = (emoji) => { const n = SB.iconOf ? SB.iconOf(emoji) : null; return n ? SB.icon(n) : el('span', null, emoji); };
-  function card(t, opts) {
+  function card(t) {
     const a = el('a', 'tool'); a.href = hrefOf(t);
     if (PREVIEWS.has(t.id)) {
       const fig = el('span', 'tool-shot');
@@ -32,12 +32,12 @@
     if (t.need) { const n = el('span', 'tag-need tag-' + t.need[0], window.SB_NEED_SHORT[t.need[0]]); n.title = SB.t(t.need[1]); meta.append(n); } // badge court, le détail au survol et sur la fiche
     if (t.platforms.includes('kick') || t.platforms.includes('youtube')) meta.append(el('span', null, 'Aussi ' + t.platforms.filter((p) => p !== 'twitch').map((p) => ({ kick: 'Kick', youtube: 'YouTube' })[p]).join(' et ')));
     a.appendChild(meta);
-    if (t.links && !(opts && opts.short)) {
+    if (t.links) {
       const row = el('span', 'tool-links');
       t.links.forEach(([label, href]) => { const l = el('span', 'tool-link', label); l.onclick = (e) => { e.preventDefault(); location.href = href; }; row.appendChild(l); });
       a.appendChild(row);
     }
-    if (t.replaces && t.replaces.length && !(opts && opts.short)) { // une seule ligne, le détail au survol
+    if (t.replaces && t.replaces.length) { // une seule ligne, le détail au survol
       const r = el('span', 'rep', 'Remplace ' + t.replaces.join(', ')); r.title = t.replaces.join(', '); a.appendChild(r);
     }
     return a;

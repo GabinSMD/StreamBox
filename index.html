@@ -16,76 +16,92 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Tektur:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=d231c70c11">
+<link rel="stylesheet" href="css/site.css?v=a66e8ddd93">
+<link rel="stylesheet" href="css/accueil.css?v=40396537d6">
 <script src="js/i18n.js?v=fedebf162c"></script>
 <script src="js/icons.js?v=09eede3c24"></script>
 </head>
 <body class="home">
 <main>
   <section class="hm-hero wrap">
-    <div class="hm-hero-text">
-      <h1>Ton live, sans rien installer.</h1>
-      <p class="hm-lead">Overlays OBS, bot de chat, panneau de modération : gratuits et open source.</p>
+    <h1>Ton live, sans rien installer.</h1>
+    <div class="hm-intro">
+      <p class="hm-lead">Empile tes outils sur ta scène. Un lien à coller dans OBS, et c’est à l’écran.</p>
       <div class="hero-cta">
         <a class="btn btn-lg" href="outils.html">Choisir un outil</a>
         <a class="btn-link" id="heroAccount" href="compte.html">Se connecter avec Twitch</a>
       </div>
-      <ul class="hm-facts">
-        <li><svg class="ic ic-check" aria-hidden="true" focusable="false"><use href="img/icons.svg#check"/></svg>Gratuit, sans publicité ni pistage</li>
-        <li><svg class="ic ic-check" aria-hidden="true" focusable="false"><use href="img/icons.svg#check"/></svg>Libre, sous licence AGPL-3.0</li>
-        <li><svg class="ic ic-check" aria-hidden="true" focusable="false"><use href="img/icons.svg#check"/></svg>Un lien à coller dans OBS, rien d’autre</li>
-      </ul>
     </div>
-    <figure class="hm-shot">
-      <img src="img/accueil-outil.jpg" width="1280" height="800" alt="Le configurateur de l’overlay de chat : réglages à gauche, aperçu en direct à droite, lien à copier en haut" fetchpriority="high">
-      <figcaption>Le chat en overlay : tu règles à gauche, l’aperçu suit en direct.</figcaption>
-    </figure>
+
+    <div class="rg" id="regie">
+      <div class="rg-side">
+        <h2 id="rgTitle">Compose ta scène</h2>
+        <div class="rg-src" role="group" aria-labelledby="rgTitle" id="sources"></div>
+        <button type="button" class="btn rg-play" id="simuler">Simuler un abo</button>
+      </div>
+      <div class="rg-scene" role="img" aria-label="Exemple de scène OBS : un jeu, la webcam, le chat, une alerte d’abonnement, un timer de subathon, un objectif et la musique en cours">
+        <img class="rg-game" src="img/accueil-jeu.svg" alt="" width="1600" height="900" fetchpriority="high">
+        <div class="ov ov-cam" data-ov="webcam"><img src="img/accueil-cam.svg" alt="" width="320" height="240"></div>
+        <div class="ov ov-time" data-ov="subathon-live"><b id="rgTime">4:04:55</b><i id="rgPlus">+5:00</i></div>
+        <div class="ov ov-goal" data-ov="objectifs"><span>Objectif abos</span><b><span id="rgGoal">12</span> / 20</b><i><u></u></i></div>
+        <div class="ov ov-chat" data-ov="chat" id="rgChat"></div>
+        <div class="ov ov-music" data-ov="musique"><svg class="ic ic-music" aria-hidden="true" focusable="false"><use href="img/icons.svg#music"/></svg><span>Musique en cours</span></div>
+        <div class="ov ov-alert" data-ov="alertes"><svg class="ic ic-star" aria-hidden="true" focusable="false"><use href="img/icons.svg#star"/></svg><span><b>pixelmaud</b> <span>s’abonne !</span></span></div>
+      </div>
+    </div>
   </section>
 
-  <section class="hm-sec wrap" aria-labelledby="hmTop">
+  <section class="hm-sec wrap" aria-labelledby="hmHow">
+    <h2 id="hmHow">Du réglage à l’écran</h2>
+    <ol class="fil" data-voir>
+      <li>
+        <div class="fil-box fil-set" aria-hidden="true"><i></i><i></i><i></i><span><u></u><u></u><u></u></span></div>
+        <b>Règle</b><span>L’aperçu suit en direct.</span>
+      </li>
+      <li>
+        <div class="fil-box fil-link" aria-hidden="true"><svg class="ic ic-link" aria-hidden="true" focusable="false"><use href="img/icons.svg#link"/></svg><i></i></div>
+        <b>Copie le lien</b><span>Avec un compte Twitch, il se met à jour tout seul.</span>
+      </li>
+      <li>
+        <div class="fil-box fil-obs" aria-hidden="true"><img src="img/accueil-jeu.svg" alt="" width="1600" height="900" loading="lazy"><i></i><i></i><i></i></div>
+        <b>Colle dans OBS</b><span>Sources, puis Navigateur.</span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="hm-sec wrap" aria-labelledby="hmTime">
     <div class="hm-head">
-      <h2 id="hmTop">Les plus utilisés</h2>
+      <h2 id="hmTime">Avant, pendant, après le live</h2>
       <a class="hm-more" href="outils.html" id="allLink">Voir tous les outils</a>
     </div>
-    <div class="hm-top" id="top"></div>
-  </section>
-
-  <section class="hm-sec hm-band" aria-labelledby="hmHow">
-    <div class="wrap">
-      <h2 id="hmHow">Trois étapes, aucune installation</h2>
-      <ol class="hm-steps">
-        <li><b>Choisis un outil</b><span>Règle le style et les options. L’aperçu se met à jour en direct.</span></li>
-        <li><b>Connecte-toi avec Twitch</b><span>Facultatif, mais conseillé : tes overlays sont enregistrés, avec un lien court sans jeton qui se met à jour tout seul.</span></li>
-        <li><b>Colle le lien dans OBS</b><span>Sources, puis Navigateur. Le bot, le subathon et les demandes de musique tournent ensuite tout seuls.</span></li>
-      </ol>
-    </div>
+    <div class="tl" id="temps" data-voir></div>
   </section>
 
   <section class="hm-sec hm-split wrap" aria-labelledby="hmMods">
+    <div>
+      <h2 id="hmMods">Toi tu joues, tes modos gèrent</h2>
+      <p>Un seul écran, chacun avec son compte Twitch.</p>
+      <ul class="hm-mods">
+        <li><svg class="ic ic-gavel" aria-hidden="true" focusable="false"><use href="img/icons.svg#gavel"/></svg>Sanctions</li>
+        <li><svg class="ic ic-shield-check" aria-hidden="true" focusable="false"><use href="img/icons.svg#shield-check"/></svg>AutoMod</li>
+        <li><svg class="ic ic-chart-column" aria-hidden="true" focusable="false"><use href="img/icons.svg#chart-column"/></svg>Sondages</li>
+        <li><svg class="ic ic-gift" aria-hidden="true" focusable="false"><use href="img/icons.svg#gift"/></svg>Récompenses</li>
+      </ul>
+      <a class="btn ghost" href="moderation.html?demo=1">Voir la démo</a>
+    </div>
     <figure class="hm-shot">
       <img src="img/accueil-moderation.jpg" width="1280" height="800" alt="Le panneau de modération : le chat avec ses actions à gauche, un sondage en cours et ses résultats à droite" loading="lazy">
     </figure>
+  </section>
+
+  <section class="hm-sec hm-libre wrap" aria-labelledby="hmLibre">
+    <img src="img/logo.svg" alt="" width="124" height="144" loading="lazy">
     <div>
-      <h2 id="hmMods">Tes modos ont leur panneau</h2>
-      <p>Chacun se connecte avec son compte Twitch. Sanctions en un clic, file AutoMod, journal de l’équipe, sondages, prédictions et récompenses de points de chaîne, sur un seul écran qui tient aussi dans un dock OBS.</p>
-      <div class="pn-row"><a class="btn ghost" href="moderation.html?demo=1">Voir la démo</a></div>
-    </div>
-  </section>
-
-  <section class="hm-sec wrap" aria-labelledby="hmCats">
-    <h2 id="hmCats">Par besoin</h2>
-    <div class="hm-cats" id="cats"></div>
-  </section>
-
-  <section class="hm-sec wrap">
-    <div class="oss box">
-      <div>
-        <h2><svg class="ic ic-heart" aria-hidden="true" focusable="false"><use href="img/icons.svg#heart"/></svg>Open source et fait avec la communauté</h2>
-        <p>Une idée, un bug, une envie ? Propose-la : elle profitera à tout le monde.</p>
-      </div>
-      <div class="pn-row">
-        <a class="btn" href="https://github.com/GabinSMD/StreamBox/issues/new?template=suggestion.md" target="_blank" rel="noopener"><svg class="ic ic-lightbulb" aria-hidden="true" focusable="false"><use href="img/icons.svg#lightbulb"/></svg>Proposer une idée</a>
-        <a class="btn ghost" href="apropos.html">En savoir plus</a>
+      <h2 id="hmLibre">Gratuit, libre, sans pub ni pistage</h2>
+      <p>Une idée ? Elle profitera à tout le monde.</p>
+      <div class="hero-cta">
+        <a class="btn" href="https://github.com/GabinSMD/StreamBox/issues/new?template=suggestion.md" target="_blank" rel="noopener">Proposer une idée</a>
+        <a class="btn-link" href="apropos.html">En savoir plus</a>
       </div>
     </div>
   </section>
@@ -94,21 +110,71 @@
 <script src="js/config.js?v=f4d4dc9371"></script>
 <script src="js/account.js?v=f332d82836"></script>
 <script src="js/site.js?v=b1d3c9480b"></script>
-<script src="js/catalogue.js?v=91a6bd30ac"></script>
+<script src="js/catalogue.js?v=f6ddb6afb3"></script>
 <script>
 const C = SB.catalogue;
-// Outils phares : ceux que presque tous les streamers installent en premier
-['chat', 'alertes', 'bot', 'subathon-live', 'moderation', 'sr'].map(C.byId).filter(Boolean).forEach((t) => document.getElementById('top').appendChild(C.card(t, { short: true })));
-document.getElementById('allLink').textContent = SB.t('Voir les {0} outils', [C.all.length]);
-SB_CATEGORIES.forEach((c) => {
-  const n = C.all.filter((t) => t.cat === c.id).length; if (!n) return;
-  const a = document.createElement('a'); a.className = 'hm-cat'; a.href = 'outils.html#cat-' + c.id;
-  const top = document.createElement('span'); top.className = 'hm-cat-top'; top.append(C.icon(c.icon), Object.assign(document.createElement('b'), { textContent: c.name }));
-  a.append(top, Object.assign(document.createElement('span'), { textContent: c.desc }), Object.assign(document.createElement('small'), { textContent: SB.t('{0} outils', [n]) }));
-  document.getElementById('cats').appendChild(a);
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- La scène : chaque source s'allume et s'éteint comme dans OBS ---------- */
+const scene = document.querySelector('.rg-scene');
+[['chat', 'Chat'], ['alertes', 'Alertes'], ['subathon-live', 'Subathon'], ['objectifs', 'Objectifs'], ['webcam', 'Webcam'], ['musique', 'Musique']].forEach(([id, name]) => {
+  const b = el('button', 'rg-b'); b.type = 'button'; b.setAttribute('aria-pressed', 'true');
+  const eye = () => SB.icon(b.getAttribute('aria-pressed') === 'true' ? 'eye' : 'eye-off', 'ic-solo');
+  b.append(C.icon(C.byId(id).icon), el('span', null, name), eye());
+  b.onclick = () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on)); b.lastChild.replaceWith(eye());
+    scene.querySelector('[data-ov="' + id + '"]').classList.toggle('off', !on);
+  };
+  $('sources').appendChild(b);
 });
-if (window.SBA && SBA.enabled() && SBA.loggedIn()) { const h = document.getElementById('heroAccount'); h.replaceChildren(SB.icon('user'), SB.t('Mon espace')); }
-else if (!(window.SBA && SBA.enabled())) document.getElementById('heroAccount').hidden = true;
+
+/* Un abo de démonstration : l'alerte passe, le timer gagne 5 minutes, l'objectif avance, le chat réagit */
+const CHAT = [['Sacha_VIP', 'on est là !', 1], ['kevin_le_roux', 'gg le saut', 2], ['Lou', 'trop fort', 3]];
+const GG = [['Sacha_VIP', 'GG !', 1], ['Lou', 'bienvenue !', 3], ['kevin_le_roux', 'on lâche rien', 2]];
+const say = ([who, msg, n]) => { const p = el('p'); p.append(el('b', 'c' + n, who), ' ', el('span', null, msg)); $('rgChat').appendChild(p); while ($('rgChat').children.length > 4) $('rgChat').firstChild.remove(); };
+CHAT.forEach(say);
+let time = 4 * 3600 + 4 * 60 + 55, goal = 12, n = 0, timers = [];
+const show = () => {
+  const z = (x) => String(x).padStart(2, '0');
+  $('rgTime').textContent = Math.floor(time / 3600) + ':' + z(Math.floor(time / 60) % 60) + ':' + z(time % 60);
+  $('rgGoal').textContent = goal; scene.style.setProperty('--goal', goal / 20);
+};
+function sub() {
+  timers.forEach(clearTimeout); scene.classList.remove('abo'); void scene.offsetWidth; scene.classList.add('abo');
+  const at = (ms, fn) => timers.push(setTimeout(fn, calm.matches ? 0 : ms));
+  timers = [];
+  at(700, () => { time += 300; goal = goal >= 20 ? 1 : goal + 1; show(); });
+  at(1200, () => say(GG[n++ % GG.length]));
+  timers.push(setTimeout(() => scene.classList.remove('abo'), 4200));
+}
+$('simuler').onclick = sub;
+show();
+let visible = false;
+setInterval(() => { if (visible && !document.hidden && !calm.matches) { time = Math.max(0, time - 1); show(); } }, 1000);
+
+/* ---------- Le live en trois temps ---------- */
+[['Avant', ['planning', 'discord', 'minuteur']], ['En direct', ['chat', 'alertes', 'bot', 'subathon-live', 'sr', 'minijeux']], ['Après', ['raid', 'stats', 'rewind']]].forEach(([name, ids], i) => {
+  const s = el('section', 'tl-part' + (i === 1 ? ' tl-live' : '')); s.append(el('h3', null, name));
+  const ul = el('ul');
+  const SHORT = { minuteur: 'Écran d’attente', discord: 'Annonce Discord', planning: 'Planning', chat: 'Chat à l’écran', rewind: 'Temps forts', stats: 'Statistiques', minijeux: 'Mini-jeux' };
+  ids.map(C.byId).filter(Boolean).forEach((t) => {
+    const li = el('li'), a = el('a'); a.href = C.hrefOf(t); a.append(C.icon(t.icon), el('span', null, SHORT[t.id] || t.name)); li.append(a); ul.append(li);
+  });
+  s.append(ul); $('temps').append(s);
+});
+$('allLink').textContent = SB.t('Voir les {0} outils', [C.all.length]);
+
+/* Schémas joués une seule fois, à leur arrivée à l'écran */
+const once = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vu'); once.unobserve(e.target); } }), { threshold: 0.4 });
+document.querySelectorAll('[data-voir]').forEach((x) => once.observe(x));
+let played = false;
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !played) { played = true; if (!calm.matches) setTimeout(sub, 900); } }, { threshold: 0.3 }).observe(scene);
+
+if (window.SBA && SBA.enabled() && SBA.loggedIn()) { const h = $('heroAccount'); h.replaceChildren(SB.icon('user'), SB.t('Mon espace')); }
+else if (!(window.SBA && SBA.enabled())) $('heroAccount').hidden = true;
 </script>
 </body>
 </html>
