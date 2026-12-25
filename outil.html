@@ -14,8 +14,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Tektur:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=53087bbb20">
+<link rel="stylesheet" href="css/fonts.css?v=4886d8986e">
+<link rel="stylesheet" href="css/site.css?v=0bb90a12d7">
 <script src="js/i18n.js?v=fedebf162c"></script>
 <script src="js/icons.js?v=09eede3c24"></script>
 </head>
@@ -41,7 +41,7 @@
         </div>
         <p class="need" id="need" role="status" hidden><svg class="ic ic-triangle-alert" aria-hidden="true" focusable="false"><use href="img/icons.svg#triangle-alert"/></svg><span id="needTxt"></span> <button class="btn-link" type="button" id="needGo">Renseigner ma chaîne</button></p>
         <div class="preview game" id="preview"><span class="demo-tag" id="demoTag" hidden>Démonstration</span><div class="stage" id="stage"><iframe id="frame" title="Aperçu"></iframe></div></div>
-        <div class="ptools">
+        <div class="ptools" id="ptools">
           <label><input type="checkbox" id="demo" checked> Aperçu avec de faux messages</label>
           <label><input type="checkbox" id="gamebg" checked> Fond de jeu</label>
           <label class="btn ghost small"><svg class="ic ic-image" aria-hidden="true" focusable="false"><use href="img/icons.svg#image"/></svg>Mon fond d’aperçu<input type="file" id="bgfile" accept="image/*" hidden></label>
@@ -65,8 +65,8 @@
 </main>
 <script src="js/config.js?v=f4d4dc9371"></script>
 <script src="js/tools.js?v=49aec66fab"></script>
-<script src="js/account.js?v=f332d82836"></script>
-<script src="js/site.js?v=b1d3c9480b"></script>
+<script src="js/account.js?v=49560d6ebf"></script>
+<script src="js/site.js?v=654ae352ec"></script>
 <script>
 /* Valeur affichée au départ : la langue du site pour « lang », les textes par défaut dans la langue du site */
 /* Champ image : aperçu, et envoi d'une image depuis le PC (gardée dans le compte, servie par le relais) */
@@ -250,6 +250,7 @@ const isDefault = (f, v) => v === f.default || (f.type === 'checkbox' && !!v ===
       if (el.type === 'checkbox' && f.key === 'discord') { out.discord = el.checked ? 'compte' : ''; return; }
       out[f.key] = f.type === 'checkbox' ? el.checked : (f.type === 'number' || f.type === 'range') ? (el.value === '' ? f.default : parseFloat(el.value)) : el.value.trim();
     });
+    if (out.channel) out.channel = SB.channelName(out.channel); // adresse Twitch collée à la place du pseudo
     return out;
   }
 
@@ -267,13 +268,17 @@ const isDefault = (f, v) => v === f.default || (f.type === 'checkbox' && !!v ===
   /* ----- Aperçu ----- */
   const frame = $('frame'), stage = $('stage'), preview = $('preview');
   frame.width = tool.size[0]; frame.height = tool.size[1];
+  // Téléphone : l'aperçu passe en haut du formulaire et reste visible pendant les réglages
+  const phone = matchMedia('(max-width: 860px)'), home = $('ptools');
+  function placePreview() { if (phone.matches) $('accbar').before(preview); else home.before(preview); }
   function fit() {
     const cw = preview.clientWidth;
-    const s = Math.min(1, cw / tool.size[0], 520 / tool.size[1]);
+    const s = Math.min(1, cw / tool.size[0], (phone.matches ? innerHeight * 0.28 : 520) / tool.size[1]);
     stage.style.transform = `scale(${s})`;
     stage.style.left = Math.max(0, (cw - tool.size[0] * s) / 2) + 'px';
     preview.style.height = tool.size[1] * s + 'px';
   }
+  phone.addEventListener('change', () => { placePreview(); fit(); });
   addEventListener('resize', fit);
 
   const NEEDS_CHANNEL = !!(tool.fields[0] && tool.fields[0].key === 'channel' && !/optionnel/i.test(tool.fields[0].label));
@@ -295,6 +300,7 @@ const isDefault = (f, v) => v === f.default || (f.type === 'checkbox' && !!v ===
     clearTimeout(timer);
     timer = setTimeout(() => { if (src !== lastSrc) { frame.src = src; lastSrc = src; } }, 350);
   }
+  if (form.elements.channel) form.elements.channel.addEventListener('change', (e) => { e.target.value = SB.channelName(e.target.value); });
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   $('demo').addEventListener('change', update);
@@ -306,16 +312,13 @@ const isDefault = (f, v) => v === f.default || (f.type === 'checkbox' && !!v ===
   $('copy').addEventListener('click', async () => {
     if (ACC) {
       if (!ovId && !(await createOverlay())) return;
-      try { await navigator.clipboard.writeText(SBA.overlayLink(tool, ovId)); } catch (e) { $('url').select(); document.execCommand('copy'); }
-      toast('Lien copié, colle-le dans OBS'); return;
+      SB.copy(SBA.overlayLink(tool, ovId), 'Lien copié, colle-le dans OBS'); return;
     }
     const v = values();
     if (!v.channel && tool.fields[0].key === 'channel' && !/optionnel/i.test(tool.fields[0].label)) {
       form.elements.channel.focus(); toast('Indique d’abord le nom de ta chaîne'); return;
     }
-    try { await navigator.clipboard.writeText($('url').value); }
-    catch (e) { $('url').select(); document.execCommand('copy'); }
-    toast('Lien copié, colle-le dans OBS');
+    SB.copy($('url').value, 'Lien copié, colle-le dans OBS');
   });
   /* Reprendre un overlay existant : on relit les paramètres de son lien */
   let fromLink = false; // lien arrivé par #import= depuis un autre site : prérempli, à vérifier
@@ -447,7 +450,7 @@ const isDefault = (f, v) => v === f.default || (f.type === 'checkbox' && !!v ===
       n.hidden = false; n.dataset.scope = '1';
     }).catch(() => {});
   }
-  fit(); update();
+  placePreview(); fit(); update();
 })();
 </script>
 </body>

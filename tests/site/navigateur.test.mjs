@@ -57,6 +57,44 @@ test('chaque page du site et chaque configurateur s’ouvrent sans erreur', { sk
   await p.context().close();
 });
 
+test('chaîne : l’adresse Twitch collée à la place du pseudo est acceptée', { skip }, async () => {
+  const p = await page();
+  await p.goto(base + 'outil.html?id=chat');
+  for (const v of ['https://twitch.tv/Streameur', 'https://www.twitch.tv/popout/Streameur/chat?popout=', '@Streameur', ' Streameur ']) {
+    await p.fill('#f-channel', v); await p.dispatchEvent('#f-channel', 'change');
+    assert.equal(await p.inputValue('#f-channel'), 'Streameur', v);
+    assert.equal(new URL(await p.inputValue('#url')).searchParams.get('channel'), 'Streameur', v);
+  }
+  await p.goto(base + 'overlays/chat.html?channel=' + encodeURIComponent('https://twitch.tv/Streameur')); // lien déjà dans OBS
+  assert.equal(await p.evaluate(() => new SB.TwitchChat(SB.params({ channel: '' }).channel).channel), 'streameur');
+  await p.context().close();
+});
+
+test('copie : un échec est dit, pas « Lien copié »', { skip }, async () => {
+  const p = await page();
+  await p.goto(base + 'index.html');
+  const copy = (ok) => p.evaluate(async (yes) => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('refusé'); } } });
+    document.execCommand = () => yes;
+    return [await SB.copy('x'), document.querySelector('.toast').textContent];
+  }, ok);
+  assert.deepEqual(await copy(true), [true, 'Lien copié']);
+  const [ok, msg] = await copy(false); assert.equal(ok, false); assert.match(msg, /Copie impossible/);
+  await p.context().close();
+});
+
+test('configurateur sur téléphone : l’aperçu est en haut, et reste visible pendant les réglages', { skip }, async () => {
+  const p = await page({ viewport: { width: 390, height: 844 } });
+  for (const id of ['chat', 'alertes', 'subathon']) {
+    await p.goto(base + 'outil.html?id=' + id);
+    const top = () => p.evaluate(() => { const r = document.getElementById('preview').getBoundingClientRect(); return [r.top, r.bottom]; });
+    assert.ok((await top())[1] < 844, id + ' : visible à l’ouverture');
+    await p.evaluate(() => scrollTo(0, document.getElementById('form').getBoundingClientRect().top + 300));
+    const [t, b] = await top(); assert.ok(t >= 0 && b < 500, `${id} : visible pendant les réglages (${t} à ${b})`);
+  }
+  await p.context().close();
+});
+
 test('catalogue : tous les outils, « Pour commencer », pas de débordement sur mobile', { skip }, async () => {
   const p = await page({ viewport: { width: 390, height: 844 } });
   await p.goto(base + 'outils.html'); await p.waitForTimeout(400);

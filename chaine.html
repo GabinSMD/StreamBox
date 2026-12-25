@@ -14,8 +14,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Tektur:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=53087bbb20">
+<link rel="stylesheet" href="css/fonts.css?v=4886d8986e">
+<link rel="stylesheet" href="css/site.css?v=0bb90a12d7">
 <script src="js/i18n.js?v=fedebf162c"></script>
 <script src="js/icons.js?v=09eede3c24"></script>
 </head>
@@ -60,8 +60,8 @@
   </div>
 </main>
 <script src="js/config.js?v=f4d4dc9371"></script>
-<script src="js/account.js?v=f332d82836"></script>
-<script src="js/site.js?v=b1d3c9480b"></script>
+<script src="js/account.js?v=49560d6ebf"></script>
+<script src="js/site.js?v=654ae352ec"></script>
 <script>
 /* Page publique d'une chaîne : à donner au chat (!commandes y renvoie). Données publiques uniquement,
  * choisies par le streamer dans « Mon compte ». */
@@ -72,6 +72,8 @@ const chan = (new URLSearchParams(location.search).get('c') || '').toLowerCase()
 const BUILTIN = { '!uptime': 'depuis combien de temps le live a commencé', '!followage': 'depuis quand tu suis la chaîne', '!clip': 'crée un clip des 30 dernières secondes', '!commandes': 'renvoie vers cette page' };
 const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; } };
 const fmtDur = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+// Réponse d'une commande telle qu'un viewer la lira : les variables du bot sont remplacées
+const lisible = (s) => s.replace(/\{(\w+)(?::[\d-]+)?\}/g, (all, k) => ({ user: SB.t('ton_pseudo'), touser: SB.t('ton_pseudo'), channel: chan })[k] || '…');
 let page = null;
 
 function renderCommands() {
@@ -86,7 +88,7 @@ function renderCommands() {
     if (text) r.appendChild(builtin ? el('p', null, text) : skip(el('p', null, text)));
     rows.push(r);
   };
-  (page.commands || []).forEach((c) => add(c.name, c.aliases || [], c.response || ''));
+  (page.commands || []).filter((c) => !SB.isExampleCommand(c)).forEach((c) => add(c.name, c.aliases || [], lisible(c.response || '')));
   (page.builtins || []).filter((b) => b !== '!commandes').forEach((b) => add(b, [], BUILTIN[b] || '', true));
   $('commands').replaceChildren(...(rows.length ? rows : [el('p', 'bt-help', q ? 'Aucune commande ne correspond.' : 'Pas de commande pour l’instant.')]));
 }
@@ -129,7 +131,7 @@ async function extras() {
       const items = [];
       if (d.current) items.push(row(d.current, '▶ '));
       d.queue.slice(0, 5).forEach((x, i) => items.push(row(x, `${i + 1}. `)));
-      items.push(el('p', 'bt-help', `Pour demander une musique : ${d.cmd} suivi d’un lien ou d’un titre.`));
+      items.push(el('p', 'bt-help', d.source === 'spotify' ? `Pour demander une musique : ${d.cmd} suivi d’un titre ou d’un lien Spotify.` : d.search ? `Pour demander une musique : ${d.cmd} suivi d’un lien ou d’un titre.` : `Pour demander une musique : ${d.cmd} suivi d’un lien YouTube.`));
       $('music').replaceChildren(...items);
       $('musicLink').href = 'demandes.html?c=' + chan;
     }

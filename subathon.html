@@ -14,8 +14,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Tektur:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=53087bbb20">
+<link rel="stylesheet" href="css/fonts.css?v=4886d8986e">
+<link rel="stylesheet" href="css/site.css?v=0bb90a12d7">
 <script src="js/i18n.js?v=fedebf162c"></script>
 <script src="js/icons.js?v=09eede3c24"></script>
 </head>
@@ -75,8 +75,8 @@
   </div>
 </main>
 <script src="js/config.js?v=f4d4dc9371"></script>
-<script src="js/account.js?v=f332d82836"></script>
-<script src="js/site.js?v=b1d3c9480b"></script>
+<script src="js/account.js?v=49560d6ebf"></script>
+<script src="js/site.js?v=654ae352ec"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -113,7 +113,7 @@ function renderStatus() {
   $('enabled').checked = cfg.enabled; $('enabledLabel').textContent = cfg.enabled ? 'Subathon activé' : 'Subathon désactivé';
   $('st').textContent = { idle: 'pas encore lancé', running: '🔴 en cours', paused: '⏸ en pause', ended: 'terminé' }[state.status];
   const t = state.totals;
-  $('totals').replaceChildren(SB.meta(`${t.subs} abos (${t.gifts} offerts)`, `${t.bits} bits`, `${t.follows} follows`, `${t.don} €`, `${Math.round(t.added / 60000)} min ajoutées`));
+  $('totals').replaceChildren(SB.meta(SB.tn(t.subs, '{0} abo', '{0} abos') + (t.gifts ? ' ' + SB.tn(t.gifts, '(dont {0} offert)', '(dont {0} offerts)') : ''), SB.tn(t.bits, '{0} bit', '{0} bits'), SB.tn(t.follows, '{0} follow', '{0} follows'), `${t.don} €`, `${Math.round(t.added / 60000)} min ajoutées`));
   const link = new URL('live.html?c=' + SBA.session().login, location.href).toString();
   $('pubLink').value = link; $('openPub').href = link;
 }
@@ -124,7 +124,8 @@ function renderAll() {
   $('rules').replaceChildren(field(R, 'sub1', 'Abo palier 1 / Prime', 'number', { step: 0.5 }), field(R, 'sub2', 'Abo palier 2', 'number', { step: 0.5 }), field(R, 'sub3', 'Abo palier 3', 'number', { step: 0.5 }),
     field(R, 'bits', 'Pour 100 bits', 'number', { step: 0.25 }), field(R, 'don', 'Par € de don', 'number', { step: 0.25 }), field(R, 'follow', 'Par follow', 'number', { step: 0.25 }), field(R, 'raid', 'Par raid', 'number'), field(R, 'raidMin', 'Viewers min. du raid', 'number'));
   $('metric').replaceChildren(field(cfg, 'metric', 'Les paliers comptent', 'select', { options: [['subs', 'les abos'], ['bits', 'les bits'], ['dons', 'les dons (€)'], ['heures', 'les heures de live']] }));
-  $('paliers').replaceChildren(...cfg.paliers.map((p, i) => {
+  const exemples = SB.isExamplePaliers(cfg.paliers) ? [el('p', 'note', 'Ces trois paliers sont des exemples : tes viewers ne les voient pas tant que tu n’as rien changé dans la liste.')] : [];
+  $('paliers').replaceChildren(...exemples, ...cfg.paliers.map((p, i) => {
     const row = el('div', 'bt-row bt-item');
     const del = el('button', 'btn ghost small', '✕'); del.type = 'button'; del.onclick = () => { cfg.paliers.splice(i, 1); mark(); renderAll(); };
     const lab = field(p, 'label', 'Récompense', 'text'); lab.style.flex = '1';
@@ -152,7 +153,7 @@ $('setBtn').onclick = () => { if ($('setTo').value.trim()) act('set ' + $('setTo
 $('enabled').onchange = () => { cfg.enabled = $('enabled').checked; save(); };
 $('addPal').onclick = () => { const last = cfg.paliers[cfg.paliers.length - 1]; cfg.paliers.push({ target: last ? last.target * 2 : 10, label: '' }); mark(); renderAll(); };
 $('save').onclick = save;
-$('copyPub').onclick = async () => { await navigator.clipboard.writeText($('pubLink').value).catch(() => {}); toast('Lien copié : partage-le dans ton chat ou ton Discord'); };
+$('copyPub').onclick = () => SB.copy($('pubLink').value, 'Lien copié : partage-le dans ton chat ou ton Discord');
 addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 setInterval(() => { if (state) $('time').textContent = state.status === 'ended' ? 'Terminé' : fmt(remaining()); }, 250);
 setInterval(async () => { if (!dirty && SBA.loggedIn()) { try { const d = await SBA.api('GET', '/me/subathon'); state = d.state; ideas = d.ideas; dons = d.dons; base = Date.now(); renderStatus(); } catch (e) { /* ignore */ } } }, 5000);

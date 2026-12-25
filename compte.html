@@ -14,8 +14,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Tektur:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=53087bbb20">
+<link rel="stylesheet" href="css/fonts.css?v=4886d8986e">
+<link rel="stylesheet" href="css/site.css?v=0bb90a12d7">
 <script src="js/i18n.js?v=fedebf162c"></script>
 <script src="js/icons.js?v=09eede3c24"></script>
 </head>
@@ -109,9 +109,9 @@
 </main>
 <script src="js/config.js?v=f4d4dc9371"></script>
 <script src="js/tools.js?v=49aec66fab"></script>
-<script src="js/account.js?v=f332d82836"></script>
+<script src="js/account.js?v=49560d6ebf"></script>
 <script src="js/sauvegarde.js?v=b406545164"></script>
-<script src="js/site.js?v=b1d3c9480b"></script>
+<script src="js/site.js?v=654ae352ec"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -156,7 +156,7 @@ async function renderAssets() {
       const card = document.createElement('div'); card.className = 'asset';
       const img = document.createElement('img'); img.src = a.url; img.alt = ''; img.loading = 'lazy';
       const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn ghost small'; copy.textContent = 'Copier le lien';
-      copy.onclick = () => { navigator.clipboard.writeText(a.url).catch(() => {}); toast2('Lien copié'); };
+      copy.onclick = () => SB.copy(a.url);
       const del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost small'; del.textContent = 'Supprimer';
       del.onclick = async () => { if (!confirm('Supprimer cette image ? Elle disparaîtra des overlays qui l’utilisent.')) return; try { await SBA.api('DELETE', '/me/assets/' + a.id); renderAssets(); } catch (e) { toast2('Erreur : ' + e.message); } };
       const meta = SB.meta(a.type.split('/')[1].toUpperCase(), `${Math.round(a.size / 1024)} Ko`);
@@ -177,7 +177,7 @@ function renderOverlays() {
     // deux actions visibles, le reste dans le menu « ⋯ »
     const edit = el('a', 'btn ghost small', 'Modifier'); edit.href = o.tool === 'automatisations' ? 'automatisations.html' : `outil.html?id=${o.tool}&o=${o.id}`;
     const copy = el('button', 'btn ghost small', 'Copier le lien OBS'); copy.type = 'button';
-    copy.onclick = async () => { await navigator.clipboard.writeText(SBA.overlayLink(tool, o.id)).catch(() => {}); toast2('Lien copié'); };
+    copy.onclick = () => SB.copy(SBA.overlayLink(tool, o.id));
     acts.append(edit, copy, SB.menu(SB.t('Autres actions pour {0}', [o.name]), [
       ['Dupliquer', async () => {
         const full = await SBA.api('GET', '/me/overlays/' + o.id);
@@ -275,7 +275,7 @@ function showPage(pg) {
 async function loadPage() { try { showPage(await SBA.api('GET', '/me/page')); } catch (e) { /* relais ancien : section inutilisable */ } }
 SB.sortable($('pgLinks'), { items: '.pg-link', handle: '.sb-grip' }); // l'ordre des liens est relu à l'enregistrement
 $('pgAdd').onclick = () => { if ($('pgLinks').children.length >= 12) return toast2('12 liens au plus'); $('pgLinks').appendChild(linkRow({})); };
-$('pgCopy').onclick = () => { navigator.clipboard.writeText($('pgLink').href).then(() => toast2('Lien copié ✓')); };
+$('pgCopy').onclick = () => SB.copy($('pgLink').href);
 $('pgSave').onclick = async () => {
   const links = [...document.querySelectorAll('.pg-link')].map((r) => ({ label: r.querySelector('.pg-l').value.trim(), url: r.querySelector('.pg-u').value.trim() })).filter((l) => l.label || l.url);
   if (links.some((l) => !l.label || !/^https?:\/\/\S+\.\S+/.test(l.url))) return toast2('Chaque lien a besoin d’un nom et d’une adresse en https://');

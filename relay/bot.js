@@ -3,11 +3,14 @@
  * et sauvegarde `cfg` (réglages) et `st` (état : compteurs, délais, permissions…).
  */
 
+/* L'exemple !discord ne répond jamais tant que le streamer n'a pas mis son vrai lien (même règle dans js/site.js) */
+export const isExample = (c) => /discord\.gg\/ton-lien/i.test(c.response);
+
 export const DEFAULT_BOT = {
   enabled: false,
   sender: 'self', // 'self' = le compte du streamer, 'bot' = le compte bot du site
   commands: [
-    { name: '!discord', aliases: [], response: 'Rejoins le Discord : https://discord.gg/ton-lien', level: 'everyone', cooldown: 10, userCooldown: 0, enabled: true, count: 0 },
+    { name: '!discord', aliases: [], response: 'Rejoins le Discord : https://discord.gg/ton-lien', level: 'everyone', cooldown: 10, userCooldown: 0, enabled: false, count: 0 },
     { name: '!bonjour', aliases: ['!salut'], response: 'Bienvenue {user} ! 👋', level: 'everyone', cooldown: 5, userCooldown: 30, enabled: true, count: 0 },
   ],
   builtins: { commandes: true, uptime: true, followage: true, so: true, addcom: true, permit: true, clip: true },
@@ -171,7 +174,7 @@ export async function onChat(cfg, st, ev, api, channel, opts = {}) {
   if (B.commandes && (name === '!commandes' || name === '!commands')) {
     const page = api.pageUrl ? await api.pageUrl().catch(() => '') : ''; // page publique : la liste complète, avec les réponses
     if (page) return api.say(`Toutes les commandes : ${page}`);
-    const list = cfg.commands.filter((c) => c.enabled && LEVELS[c.level] <= level).map((c) => c.name);
+    const list = cfg.commands.filter((c) => c.enabled && !isExample(c) && LEVELS[c.level] <= level).map((c) => c.name);
     const builtins = [B.uptime && '!uptime', B.followage && '!followage', B.clip && '!clip'].filter(Boolean);
     return api.say(`Commandes : ${[...list, ...builtins].join(' ') || 'aucune'}`.slice(0, 480));
   }
@@ -217,7 +220,7 @@ export async function onChat(cfg, st, ev, api, channel, opts = {}) {
     return api.say(`Commande ${target} ${i >= 0 ? 'modifiée' : 'ajoutée'} ✓`);
   }
 
-  const cmd = cfg.commands.find((c) => c.enabled && (c.name === name || c.aliases.includes(name)));
+  const cmd = cfg.commands.find((c) => c.enabled && !isExample(c) && (c.name === name || c.aliases.includes(name)));
   if (!cmd || level < LEVELS[cmd.level]) return null;
   st.cd = st.cd || {}; st.ucd = st.ucd || {};
   if (!isMod) {

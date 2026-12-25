@@ -49,6 +49,14 @@
     return q;
   };
 
+  /* Nom de la chaîne, même si on a collé son adresse : « https://twitch.tv/Pseudo », « @Pseudo » → « Pseudo »
+   * (même règle dans js/site.js, pour le configurateur) */
+  SB.channelName = function (v) {
+    const s = String(v == null ? '' : v).trim();
+    const m = s.match(/twitch\.tv\/(?:(?:popout|moderator|embed|u)\/)?([A-Za-z0-9_]+)/i);
+    return m ? m[1] : s.replace(/^[@#]+/, '').trim();
+  };
+
   /* ---------- Paramètres ---------- */
   SB.params = function (defaults) {
     const q = SB.query();
@@ -61,15 +69,17 @@
       else if (typeof v === 'boolean') out[k] = raw === '1' || raw === 'true';
       else out[k] = raw;
     }
+    if (typeof out.channel === 'string') out.channel = SB.channelName(out.channel);
     return out;
   };
 
   SB.loadFont = function (name) {
     if (!name) return;
-    const l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(name).replace(/%20/g, '+') + ':wght@400;600;700;800&display=swap';
-    document.head.appendChild(l);
+    if (!document.getElementById('sb-fonts')) { // polices servies par le site (aucun appel à Google)
+      const l = document.createElement('link');
+      l.id = 'sb-fonts'; l.rel = 'stylesheet'; l.href = '../css/fonts.css?v=4886d8986e';
+      document.head.appendChild(l);
+    }
     document.documentElement.style.setProperty('--font', `'${name}', system-ui, sans-serif`);
   };
 
@@ -267,7 +277,7 @@
   SB.TwitchChat = class {
     constructor(channel) {
       SB.sources('chat').push(this);
-      this.channel = (channel || '').toLowerCase().replace(/^#/, '').trim();
+      this.channel = SB.channelName(channel).toLowerCase();
       this.handlers = {};
       this.roomId = null;
       this.retry = 0;

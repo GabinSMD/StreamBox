@@ -45,7 +45,7 @@ Ensuite, redéploie (`wrangler deploy`) pour activer les messages automatiques.
 **Compte bot du site (facultatif).** Pour que le bot écrive sous un nom comme « StreamBoxBot » plutôt qu'avec le compte de chaque streamer :
 1. crée ce compte Twitch ;
 2. lance `wrangler secret put BOT_LOGIN` et donne-lui le nom de ce compte ;
-3. sur la page Bot de chat, clique sur « Connecter le compte bot » en étant connecté à Twitch **avec ce compte**.
+3. ouvre `connexion.html?compte=1&mode=botaccount&retour=bot.html` sur ton site en étant connecté à Twitch **avec ce compte** (la page Bot de chat ne le propose pas : ce réglage ne concerne que toi, pas les streamers).
 
 Les streamers qui le choisissent tapent `/mod StreamBoxBot` dans leur chat pour que la modération marche.
 

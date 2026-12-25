@@ -6,6 +6,8 @@
  * 2. Page publique de la chaîne : commandes du bot, planning, liens, file de musique, subathon.
  */
 
+import { isExample } from './bot.js';
+
 /* Actions Helix autorisées : [méthode, chemin, réservé au streamer ?] */
 const ALLOWED = [
   ['GET', 'polls', false], ['POST', 'polls', false], ['PATCH', 'polls', false],
@@ -68,7 +70,7 @@ export function publicPage(page, bot, profile, extra) {
   const s = page.sections;
   const out = { login: profile.login, about: page.about, links: page.links, sections: Object.keys(s).filter((k) => s[k] && k !== 'responses') };
   if (s.commands && bot) {
-    out.commands = bot.commands.filter((c) => c.enabled && c.level === 'everyone').map((c) => ({ name: c.name, aliases: c.aliases, response: s.responses ? c.response : '' }));
+    out.commands = bot.commands.filter((c) => c.enabled && !isExample(c) && c.level === 'everyone').map((c) => ({ name: c.name, aliases: c.aliases, response: s.responses ? c.response : '' }));
     const B = bot.builtins || {};
     out.builtins = [B.uptime && '!uptime', B.followage && '!followage', B.clip && '!clip', B.commandes && '!commandes'].filter(Boolean);
     out.botOn = !!bot.enabled;
