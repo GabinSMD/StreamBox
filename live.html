@@ -14,8 +14,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Tektur:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=53087bbb20">
+<link rel="stylesheet" href="css/fonts.css?v=4886d8986e">
+<link rel="stylesheet" href="css/site.css?v=0bb90a12d7">
 <script src="js/i18n.js?v=fedebf162c"></script>
 <script src="js/icons.js?v=09eede3c24"></script>
 </head>
@@ -56,8 +56,8 @@
   </div>
 </main>
 <script src="js/config.js?v=f4d4dc9371"></script>
-<script src="js/account.js?v=f332d82836"></script>
-<script src="js/site.js?v=b1d3c9480b"></script>
+<script src="js/account.js?v=49560d6ebf"></script>
+<script src="js/site.js?v=654ae352ec"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -95,7 +95,7 @@ function render() {
   $('title').textContent = d.title;
   const meta = [];
   if (d.elapsed) meta.push('en cours depuis ' + fmt(d.elapsed).replace(/^0:/, ''));
-  meta.push(`${nf(d.totals.subs)} abos`, `${nf(d.totals.bits)} bits`);
+  meta.push(SB.tn(d.totals.subs, '{0} abo', '{0} abos', [nf(d.totals.subs)]), SB.tn(d.totals.bits, '{0} bit', '{0} bits', [nf(d.totals.bits)]));
   if (d.totals.don) meta.push(`${nf(d.totals.don)} € de dons`);
   if (d.totals.added) meta.push(`${fmtShort(d.totals.added)} ajoutées`);
   if (d.cap) meta.push(`maximum ${d.cap} h`);
@@ -103,7 +103,8 @@ function render() {
   $('happy').hidden = !d.happy;
 
   const unit = { subs: 'abos', bits: 'bits', dons: '€', heures: 'h de live' }[d.metric];
-  $('paliers').replaceChildren(...(d.paliers.length ? d.paliers.map((p) => {
+  const paliers = SB.isExamplePaliers(d.paliers) ? [] : d.paliers;
+  $('paliers').replaceChildren(...(paliers.length ? paliers.map((p) => {
     const row = el('div', 'lv-pal' + (p.reached ? ' ok' : ''));
     const top = el('div', 'lv-pal-top'); top.append(el('b', null, (p.reached ? '✅ ' : '🔒 ') + p.label), el('span', null, `${nf(Math.min(d.value, p.target))} / ${nf(p.target)} ${unit}`));
     const bar = el('div', 'lv-bar'); const fill = el('div'); fill.style.setProperty('--p', Math.min(1, d.value / p.target)); bar.appendChild(fill);
@@ -139,7 +140,7 @@ function render() {
 }
 
 async function voteFor(id) {
-  if (!SBA.loggedIn()) return SBA.login('live.html?c=' + chan);
+  if (!SBA.loggedIn()) return SBA.loginViewer('live.html?c=' + chan);
   const r = await fetch(`${relay}/public/${chan}/ideas/${id}/vote`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers()) });
   if (r.status === 401) { SBA.clear(); return toast('Reconnecte-toi pour voter'); }
   load();
@@ -152,7 +153,7 @@ $('ideaForm').addEventListener('submit', async (e) => {
   if (!r.ok) return toast(d.error || 'Erreur');
   $('ideaText').value = ''; toast(d.status === 'pending' ? 'Idée envoyée : elle apparaîtra après validation ✓' : 'Idée ajoutée ✓'); load();
 });
-$('login').onclick = () => { location.href = 'connexion.html?compte=1&viewer=1&retour=' + encodeURIComponent('live.html?c=' + chan); };
+$('login').onclick = () => SBA.loginViewer('live.html?c=' + chan);
 setInterval(tick, 250);
 setInterval(load, 5000);
 load();

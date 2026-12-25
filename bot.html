@@ -14,8 +14,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Tektur:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=53087bbb20">
+<link rel="stylesheet" href="css/fonts.css?v=4886d8986e">
+<link rel="stylesheet" href="css/site.css?v=0bb90a12d7">
 <script src="js/i18n.js?v=fedebf162c"></script>
 <script src="js/icons.js?v=09eede3c24"></script>
 </head>
@@ -77,8 +77,8 @@
   </div>
 </main>
 <script src="js/config.js?v=f4d4dc9371"></script>
-<script src="js/account.js?v=f332d82836"></script>
-<script src="js/site.js?v=b1d3c9480b"></script>
+<script src="js/account.js?v=49560d6ebf"></script>
+<script src="js/site.js?v=654ae352ec"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -126,10 +126,6 @@ function renderStatus() {
   }
   if (!s.webhooks) box.appendChild(el('div', 'note', '⚠️ Le relais n’a pas encore de secret EVENTSUB_SECRET : le bot ne peut pas recevoir le chat (voir relay/README.md).'));
   if (s.lastError) box.appendChild(el('p', 'bt-help', '⚠️ Dernière erreur : ' + s.lastError));
-  if (s.botAccount.configured && !s.botAccount.connected) {
-    const p = el('p', 'bt-help', `Propriétaire du site : connecte le compte Twitch ${s.botAccount.login} pour l’utiliser comme bot. `);
-    const a = el('a', null, 'Connecter le compte bot'); a.href = 'connexion.html?compte=1&mode=botaccount&retour=bot.html'; p.appendChild(a); box.appendChild(p);
-  }
 }
 
 // Réordonner commandes et messages automatiques : poignée à glisser, ou flèches du clavier
@@ -137,16 +133,40 @@ addEventListener('DOMContentLoaded', () => {
   SB.sortable($('cmds'), { items: '.bt-item', handle: '.sb-grip', onEnd: (els) => { cfg.commands = els.map((x) => cfg.commands[+x.dataset.i]); mark(); renderCmds(); } });
   SB.sortable($('timers'), { items: '.bt-item', handle: '.sb-grip', onEnd: (els) => { cfg.timers = els.map((x) => cfg.timers[+x.dataset.i]); mark(); renderTimers(); } });
 });
+// Commandes qui ne répondront jamais : une commande intégrée ou une commande plus haut dans la liste porte déjà ce nom
+const INTEGREES = { commandes: ['!commandes', '!commands'], uptime: ['!uptime'], followage: ['!followage'], clip: ['!clip'] };
+const nomCmd = (s) => { const n = String(s || '').trim().toLowerCase().replace(/\s+/g, ''); return n ? (n.startsWith('!') ? n : '!' + n) : ''; };
+function doublons() {
+  const pris = new Set(Object.keys(INTEGREES).filter((k) => cfg.builtins[k]).flatMap((k) => INTEGREES[k])), out = new Map();
+  cfg.commands.forEach((c) => {
+    if (!c.enabled) return;
+    const noms = [...new Set([c.name, ...(c.aliases || [])].map(nomCmd).filter(Boolean))];
+    const deja = noms.filter((n) => pris.has(n));
+    if (deja.length) out.set(c, deja);
+    noms.forEach((n) => pris.add(n));
+  });
+  return out;
+}
 function renderCmds() {
   const box = $('cmds'); box.replaceChildren();
+  const twice = doublons();
   cfg.commands.forEach((c, i) => {
+    const exemple = SB.isExampleCommand(c);
+    if (exemple) c.enabled = false;
     const card = el('div', 'bt-item'); card.dataset.i = i;
     const top = el('div', 'bt-row');
     top.append(SB.grip(c.name || SB.t('commande')), input(c, 'enabled', { check: true }), input(c, 'name', { ph: '!commande' }));
     const al = input(c, 'aliases', { list: true, ph: 'alias : !autre' }); top.appendChild(al);
     const del = el('button', 'btn ghost small', '✕'); del.type = 'button'; del.title = 'Supprimer'; del.onclick = () => { cfg.commands.splice(i, 1); mark(); renderCmds(); };
     top.appendChild(del);
-    card.append(top, input(c, 'response', { area: true }));
+    const rep = input(c, 'response', { area: true });
+    card.append(top, rep);
+    if (twice.has(c)) card.appendChild(el('p', 'note', SB.t('{0} est déjà utilisé : seule la première commande de la liste (ou la commande intégrée) répond.', [twice.get(c).join(', ')])));
+    if (exemple) { // l'exemple reste muet ; il s'active dès que le vrai lien est mis
+      const n = el('p', 'note', 'Exemple à compléter : mets ton invitation Discord à la place de « ton-lien ». La commande s’activera toute seule.');
+      card.appendChild(n);
+      rep.addEventListener('input', () => { if (n.isConnected && rep.value.trim() && !SB.isExampleCommand(c)) { c.enabled = true; top.querySelector('input[type=checkbox]').checked = true; n.remove(); } });
+    }
     const opts = el('div', 'bt-row bt-small');
     opts.append(labeled('Qui', input(c, 'level', { options: LEVELS })), labeled('Délai (s)', input(c, 'cooldown', { num: true })), labeled('Par viewer (s)', input(c, 'userCooldown', { num: true })), el('span', 'bt-help', `utilisée ${c.count || 0} fois`));
     card.appendChild(opts);
@@ -219,10 +239,15 @@ function renderAll() { renderStatus(); renderCmds(); renderBuiltins(); renderTim
 
 async function save() {
   $('save').disabled = true;
+  const vides = cfg.commands.filter((c) => !nomCmd(c.name) !== !String(c.response || '').trim()).length; // le relais ne garde que les commandes complètes
+  cfg.commands.forEach((c) => { if (SB.isExampleCommand(c)) c.enabled = false; });
   try {
     const d = await SBA.api('PUT', '/me/bot', cfg);
     cfg = d.cfg; status = d.status; dirty = false; renderAll();
-    $('dirty').textContent = d.errors && d.errors.length ? '⚠️ ' + d.errors.join(' · ') : 'Enregistré ✓';
+    const warn = (d.errors || []).slice(), twice = [...new Set([...doublons().values()].flat())];
+    if (twice.length) warn.push(SB.t('Commande en double : {0}', [twice.join(', ')]));
+    if (vides) warn.push(SB.tn(vides, '{0} commande sans nom ou sans réponse n’a pas été gardée', '{0} commandes sans nom ou sans réponse n’ont pas été gardées'));
+    $('dirty').textContent = warn.length ? SB.t('Enregistré ✓') + ' ⚠️ ' + warn.join(' · ') : 'Enregistré ✓';
   } catch (e) { $('dirty').textContent = 'Erreur : ' + e.message; }
   $('save').disabled = false;
 }

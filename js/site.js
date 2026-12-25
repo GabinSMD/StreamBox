@@ -14,13 +14,15 @@
     a.className = [href === page || (href === 'outils.html' && page === 'outil.html') ? 'on' : '', cls || ''].join(' ').trim();
     nav.appendChild(a);
   });
+  // Pages ouvertes par les viewers : la connexion n'y demande aucune permission Twitch
+  const VIEWER = ['live.html', 'chaine.html', 'demandes.html'].includes(page);
   // Compte : bouton « Se connecter » ou pseudo + « Mon compte »
   if (window.SBA && SBA.enabled()) {
     const acc = document.createElement('a');
     acc.className = 'btn small acc';
     const label = (long, short) => { const l = document.createElement('span'); l.className = 'acc-long'; l.textContent = long; const sh = document.createElement('span'); sh.className = 'acc-short'; sh.textContent = short; acc.append(l, sh); };
     if (SBA.loggedIn()) { acc.href = 'compte.html'; acc.title = 'Mon espace'; label('👤 ' + SBA.session().login, '👤'); }
-    else { acc.href = '#'; acc.classList.add('acc-login'); label('🟣 Connexion Twitch', '🟣 Connexion'); acc.onclick = (e) => { e.preventDefault(); SBA.login(); }; }
+    else { acc.href = '#'; acc.classList.add('acc-login'); label('🟣 Connexion Twitch', '🟣 Connexion'); acc.onclick = (e) => { e.preventDefault(); if (VIEWER) SBA.loginViewer(); else SBA.login(); }; }
     nav.appendChild(acc);
   }
   // Langue du site (français, anglais, espagnol) : mémorisée, et envoyée au relais pour les réponses du bot
@@ -88,8 +90,9 @@
 
   /* ---------- Squelette de chargement ----------
    * Les pages qui attendent le relais ou Twitch cachent leur contenu (#app, ou #in/#out pour Mon compte) :
-   * un squelette en a la forme jusqu'à ce que le contenu, une erreur ou une demande de connexion s'affiche. */
-  const wait = main && (main.querySelector(':scope > #app[hidden]') || (main.querySelector(':scope > #in[hidden]') && main.querySelector(':scope > #out[hidden]')));
+   * un squelette en a la forme jusqu'à ce que le contenu, une erreur ou une demande de connexion s'affiche.
+   * <main data-sans-attente> : la page n'attend que l'utilisateur (un fichier à choisir), pas de squelette. */
+  const wait = main && !('sansAttente' in main.dataset) && (main.querySelector(':scope > #app[hidden]') || (main.querySelector(':scope > #in[hidden]') && main.querySelector(':scope > #out[hidden]')));
   if (wait) {
     const sk = document.createElement('div'); sk.className = 'skel-page'; sk.setAttribute('aria-busy', 'true'); sk.setAttribute('aria-label', 'Chargement');
     ['skel skel-title', 'skel skel-line', 'skel skel-block', 'skel skel-block'].forEach((c) => { const d = document.createElement('div'); d.className = c; sk.appendChild(d); });
@@ -133,6 +136,34 @@
     parts.filter((p) => p != null && p !== false && p !== '').forEach((p) => { const x = document.createElement('span'); if (p instanceof Node) x.appendChild(p); else x.textContent = p; s.appendChild(x); });
     return s;
   };
+
+  /* Nom de la chaîne, même si on a collé son adresse (même règle dans js/sb.js, pour les overlays) */
+  SB.channelName = function (v) {
+    const s = String(v == null ? '' : v).trim();
+    const m = s.match(/twitch\.tv\/(?:(?:popout|moderator|embed|u)\/)?([A-Za-z0-9_]+)/i);
+    return m ? m[1] : s.replace(/^[@#]+/, '').trim();
+  };
+
+  /* Copie un texte et dit ce qui s'est vraiment passé. Renvoie true si la copie a réussi. */
+  SB.copy = async function (text, done) {
+    let ok = false;
+    if (text) {
+      try { await navigator.clipboard.writeText(text); ok = true; }
+      catch (e) { // navigateur sans accès au presse-papiers (dock OBS, permission refusée) : ancienne méthode
+        const a = document.createElement('textarea'); a.value = text; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(a); a.select();
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+        a.remove();
+      }
+    }
+    toast(ok ? done || 'Lien copié' : 'Copie impossible : sélectionne le texte et copie-le à la main');
+    return ok;
+  };
+
+  /* Exemples fournis avec un nouveau compte : jamais montrés aux viewers tant que le streamer ne les a pas modifiés */
+  SB.isExampleCommand = (c) => /discord\.gg\/ton-lien/i.test((c && c.response) || '');
+  const PALIERS = '10 Cosplay surprise|25 Nuit blanche|50 Je mange le piment le plus fort'; // ceux de relay/subathon.js
+  SB.isExamplePaliers = (list) => (list || []).map((p) => p.target + ' ' + p.label).join('|') === PALIERS;
 
   /* ---------- Glisser-déposer pour réordonner ----------
    * SB.sortable(conteneur, { items: '.ligne', handle: '.poignee', onEnd(éléments) })

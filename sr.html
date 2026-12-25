@@ -14,8 +14,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Tektur:wght@700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/site.css?v=53087bbb20">
+<link rel="stylesheet" href="css/fonts.css?v=4886d8986e">
+<link rel="stylesheet" href="css/site.css?v=0bb90a12d7">
 <script src="js/i18n.js?v=fedebf162c"></script>
 <script src="js/icons.js?v=09eede3c24"></script>
 </head>
@@ -58,8 +58,8 @@
   </div>
 </main>
 <script src="js/config.js?v=f4d4dc9371"></script>
-<script src="js/account.js?v=f332d82836"></script>
-<script src="js/site.js?v=b1d3c9480b"></script>
+<script src="js/account.js?v=49560d6ebf"></script>
+<script src="js/site.js?v=654ae352ec"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -92,12 +92,12 @@ function render() {
   $('st').textContent = Q.paused ? '⏸ en pause' : cfg.source === 'spotify' ? 'source : Spotify' : 'source : YouTube';
   $('pause').textContent = Q.paused ? '▶ Reprendre les demandes' : '⏸ Mettre en pause';
   $('cmdHelp').innerHTML = '';
-  $('cmdHelp').append('Chat : ', el('code', null, `${cfg.cmd} titre ou lien`), ' · ', el('code', null, '!song'), ' · ', el('code', null, '!file'), ' · ', el('code', null, '!wrongsong'), ' · modos : ', el('code', null, '!skip'), ' ', el('code', null, `${cfg.cmd} pause | reprendre | clear`));
+  $('cmdHelp').append('Chat : ', el('code', null, cfg.source === 'spotify' || info.ytSearch ? `${cfg.cmd} titre ou lien` : `${cfg.cmd} lien YouTube`), ' · ', el('code', null, '!song'), ' · ', el('code', null, '!file'), ' · ', el('code', null, '!wrongsong'), ' · modos : ', el('code', null, '!skip'), ' ', el('code', null, `${cfg.cmd} pause | reprendre | clear`));
   const link = new URL('demandes.html?c=' + SBA.session().login, location.href).toString(); $('pubLink').value = link; $('openPub').href = link;
   const warn = [];
   if (cfg.source === 'youtube') {
     warn.push('Ajoute l’overlay « Lecteur » dans OBS (enregistré dans ton compte) : c’est lui qui joue la file. Coche « Contrôler l’audio via OBS ».');
-    if (!info.ytSearch) warn.push('Recherche par titre désactivée : les viewers doivent envoyer un lien YouTube (le propriétaire du site peut ajouter YOUTUBE_API_KEY au relais).');
+    if (!info.ytSearch) warn.push('Tes viewers demandent une musique avec un lien YouTube : la recherche par titre n’est pas disponible sur ce site.', 'La durée des vidéos YouTube n’est pas connue ici : la durée maximum n’est pas appliquée. Passe les morceaux trop longs avec ⏭ ou !skip.');
   } else if (!info.spotify) warn.push('Connecte Spotify dans Mon compte (Spotify Premium nécessaire pour ajouter à la file).');
   $('warn').hidden = !warn.length; $('warn').replaceChildren(...warn.map((w) => el('div', null, '• ' + w)));
   if (cfg.source === 'youtube') { const a = el('a', 'btn small', 'Configurer le Lecteur'); a.href = 'outil.html?id=lecteur'; $('warn').appendChild(a); }
@@ -109,7 +109,7 @@ function render() {
     field('source', 'Source', 'select', { options: [['youtube', 'YouTube (overlay Lecteur dans OBS)'], ['spotify', 'Spotify (ta file Spotify, Premium)']] }),
     field('level', 'Qui peut demander', 'select', { options: [['everyone', 'Tout le monde'], ['sub', 'Abonnés'], ['vip', 'VIP'], ['mod', 'Modos']] }),
     field('maxPerUser', 'Demandes en attente par viewer', 'number'), field('maxQueue', 'Taille max de la file', 'number'),
-    field('maxMinutes', 'Durée max d’un morceau (min)', 'number'), field('cooldown', 'Délai entre deux demandes (s)', 'number'),
+    cfg.source === 'spotify' || info.ytSearch ? field('maxMinutes', 'Durée max d’un morceau (min)', 'number') : '', field('cooldown', 'Délai entre deux demandes (s)', 'number'),
     field('volume', 'Volume du Lecteur (0-100)', 'number'), field('cmd', 'Commande', 'text'),
     field('announce', 'Le bot annonce chaque morceau ajouté', 'check'),
     field('blocklist', 'Mots interdits (titre ou artiste)', 'area', { ph: 'un mot par ligne' }));
@@ -122,7 +122,7 @@ $('save').onclick = save;
 $('enabled').onchange = () => { cfg.enabled = $('enabled').checked; save(); };
 $('pause').onclick = () => act(Q.paused ? 'resume' : 'pause');
 document.querySelector('[data-a="clear"]').onclick = () => { if (confirm('Vider toute la file ?')) act('clear'); };
-$('copyPub').onclick = async () => { await navigator.clipboard.writeText($('pubLink').value).catch(() => {}); toast('Lien copié'); };
+$('copyPub').onclick = () => SB.copy($('pubLink').value);
 addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 setInterval(async () => { if (SBA.loggedIn() && cfg) { try { apply(await SBA.api('GET', '/me/sr')); } catch (e) { /* ignore */ } } }, 4000);
 (async () => {

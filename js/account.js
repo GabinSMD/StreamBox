@@ -13,6 +13,8 @@
     set(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ignore */ } },
     clear() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } },
     login(retour) { location.href = 'connexion.html?compte=1&retour=' + encodeURIComponent(retour || (location.pathname.split('/').pop() + location.search)); },
+    // Viewer qui veut voter ou proposer une idée : aucune permission demandée
+    loginViewer(retour) { location.href = 'connexion.html?compte=1&viewer=1&retour=' + encodeURIComponent(retour || (location.pathname.split('/').pop() + location.search)); },
     async logout(everywhere) { // everywhere : toutes les sessions du compte (les liens d'overlay continuent de marcher)
       const s = read();
       if (s) await fetch(relay() + (everywhere ? '/me/logout-all' : '/auth/logout'), { method: 'POST', headers: { Authorization: 'Bearer ' + s.session } }).catch(() => {});

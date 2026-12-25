@@ -228,6 +228,9 @@ details.more.style summary { color: var(--text); }
 .btn.small { padding: 6px 12px; font-size: 13.5px; }
 @media (min-width: 861px) { .cfg > section:last-child { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; } }
 
+/* Téléphone : l'aperçu est placé en haut du formulaire (outil.html) et reste sous l'en-tête pendant les réglages */
+@media (max-width: 860px) { .cfg > .box > .preview { position: sticky; top: 61px; z-index: 5; margin: 14px -8px 16px; box-shadow: 0 8px 16px -8px var(--shadow); } .cfg :is(input, select, textarea) { scroll-margin-top: calc(28vh + 90px); } }
+
 /* Panneau de contrôle */
 input[type=password] { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--field-line); padding: 9px 11px; font: inherit; font-size: 15px; }
 .pn-conn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 12px; align-items: end; margin-bottom: 16px; }
@@ -268,6 +271,7 @@ input[type=password] { width: 100%; background: var(--bg); color: var(--text); b
 @media (max-width: 900px) { .bt-side { position: static; } }
 .bt-h { margin: 0 0 12px; font-size: 17px; }
 .bt-h small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.bt-h small.meta { display: flex; margin: 0; }
 .bt-help { color: var(--muted); font-size: 13px; margin: 6px 0; }
 .bt-status { display: flex; flex-direction: column; gap: 10px; }
 .bt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -715,6 +719,20 @@ body.has-esp .top .wrap, body.has-esp footer .wrap { max-width: 1400px; }
 .cat-empty { text-align: center; padding: 40px 16px; border: 1px dashed var(--field-line); margin-top: 16px; }
 .cat-empty p { color: var(--muted); margin: 0 0 14px; }
 @media (max-width: 760px) { .cat-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cat-search { grid-column: 1 / -1; } }
+
+/* Téléphone : cartes du catalogue en ligne (petite image à gauche), pour ne pas faire défiler trente écrans */
+@media (max-width: 560px) {
+  #outils .grid { gap: 10px; }
+  #outils .tool { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 12px; padding: 12px; --cut: 11px; align-items: start; }
+  #outils .tool:has(.tool-shot) { grid-template-columns: 104px minmax(0, 1fr); }
+  #outils .tool:has(.tool-shot) > :not(.tool-shot) { grid-column: 2; }
+  #outils .tool-shot { grid-row: 1 / span 4; margin: 0; border: 1px solid var(--line); clip-path: none; }
+  #outils .tool-ic, #outils .tool .rep, #outils .tag-kind { display: none; }
+  #outils .tool h3 { font-size: 16.5px; }
+  #outils .tool p { font-size: 14.5px; line-height: 1.4; }
+  #outils .tool-meta span { font-size: 13px; padding: 1px 8px; }
+  #outils .tool-link { display: inline-flex; align-items: center; }
+}
 
 /* ---------- Lien d'évitement ---------- */
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; --fill: var(--accent-fill); color: var(--on-accent); padding: 10px 16px; font-weight: 600; text-decoration: none; }

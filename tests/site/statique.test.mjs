@@ -67,6 +67,16 @@ test('relay/tool-keys.js est à jour (node tools/relay/tool-keys.mjs)', () => {
   assert.equal(after, before, 'un champ a changé dans js/tools.js : lance « node tools/relay/tool-keys.mjs » et ajoute le fichier');
 });
 
+test('polices : servies par le site, jamais par Google', () => {
+  const files = [...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')), ...['js', 'css', 'overlays'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => /\.(js|css|html)$/.test(f)).map((f) => d + '/' + f))];
+  for (const f of files) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), 'utf8'), /fonts\.(googleapis|gstatic)\.com/, f);
+  const css = fs.readFileSync(path.join(ROOT, 'css/fonts.css'), 'utf8');
+  for (const [, u] of css.matchAll(/url\(\.\.\/([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(ROOT, u)), u);
+  const c = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/tools.js'), 'utf8'), c);
+  const choices = new Set(c.window.SB_TOOLS.flatMap((t) => t.fields.filter((f) => f.key === 'font').flatMap((f) => f.options)));
+  for (const n of choices) assert.ok(css.includes(`font-family: '${n}'`), n + ' absente de css/fonts.css');
+});
+
 test('chaque aperçu du catalogue existe', () => {
   const cat = read('js/catalogue.js');
   const ids = cat.match(/PREVIEWS = new Set\('([^']+)'/)[1].split(' ');

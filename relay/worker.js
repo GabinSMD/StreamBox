@@ -1459,8 +1459,9 @@ export class Account {
   }
   spTrack(t) { return { source: 'spotify', id: t.id, title: t.name, artist: (t.artists || []).map((a) => a.name).join(', '), duration: Math.round((t.duration_ms || 0) / 1000), thumb: ((t.album || {}).images || [])[0] ? t.album.images[0].url : '', url: (t.external_urls || {}).spotify || '' }; }
   async resolve(cfg, req, secrets, E) {
-    if (req.kind === 'empty') return { error: `utilisation : ${cfg.cmd} titre ou lien` };
-    if (req.kind === 'unsupported') return { error: cfg.source === 'spotify' ? 'envoie un titre ou un lien Spotify.' : 'envoie un titre ou un lien YouTube.' };
+    const byTitle = cfg.source === 'spotify' || !!this.env.YOUTUBE_API_KEY; // sans clé YouTube : un lien, rien d'autre
+    if (req.kind === 'empty') return { error: byTitle ? `utilisation : ${cfg.cmd} titre ou lien` : `utilisation : ${cfg.cmd} lien YouTube` };
+    if (req.kind === 'unsupported') return { error: cfg.source === 'spotify' ? 'envoie un titre ou un lien Spotify.' : byTitle ? 'envoie un titre ou un lien YouTube.' : 'envoie un lien YouTube.' };
     if (cfg.source === 'youtube') {
       if (req.kind === 'youtube') return this.ytMeta(req.id);
       if (req.kind === 'spotify') return { error: 'envoie un lien YouTube.' };
@@ -1515,7 +1516,7 @@ export class Account {
               Q.items.pop();
               if (!q.ok) { Q.cd[user.id] = 0; reply = `@${name} Spotify refuse l’ajout (${q.status === 404 ? 'aucun appareil Spotify actif' : q.status === 403 ? 'Spotify Premium et la permission « modifier la lecture » sont nécessaires' : 'erreur ' + q.status}).`; }
               else { Q.history.unshift(Object.assign(r.item, { status: 'spotify', endedAt: now })); Q.history = Q.history.slice(0, 30); if (cfg.announce) reply = `🎵 ${SR.label(r.item)} ajouté à la file Spotify (demandé par ${name}).`; }
-            } else if (cfg.announce) reply = `🎵 ${SR.label(r.item)} [${SR.fmtLen(r.item.duration)}] ajouté en position ${r.position + (Q.current ? 1 : 0)} (demandé par ${name}).`;
+            } else if (cfg.announce) reply = `🎵 ${SR.label(r.item)}${r.item.duration ? ` [${SR.fmtLen(r.item.duration)}]` : ''} ajouté en position ${r.position + (Q.current ? 1 : 0)} (demandé par ${name}).`;
           }
         }
       } else if (low === '!song') {
@@ -1565,7 +1566,7 @@ export class Account {
       await st.put('srq', Q);
       return ok(full());
     }
-    if (path === '/public-sr') { if (!cfg.enabled) return err('pas de demandes de musique sur cette chaîne', 404); return ok(SR.publicQueue(cfg, Q, profile.login)); }
+    if (path === '/public-sr') { if (!cfg.enabled) return err('pas de demandes de musique sur cette chaîne', 404); return ok(SR.publicQueue(cfg, Q, profile.login, !!this.env.YOUTUBE_API_KEY)); }
     // Overlays (lien court du compte)
     const o = ((await st.get('overlays')) || {})[body.ov];
     if (path === '/ov-spotify-token') {

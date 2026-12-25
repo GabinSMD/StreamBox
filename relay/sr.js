@@ -105,8 +105,9 @@ export function removeLastOf(Q, userId) {
 
 export const label = (it) => `${it.title}${it.artist ? ' — ' + it.artist : ''}`;
 
-export function publicQueue(cfg, Q, login) {
+/* search : les demandes par titre marchent (Spotify, ou YouTube avec une clé d'API sur le relais) */
+export function publicQueue(cfg, Q, login, ytSearch) {
   const pick = (x) => ({ n: x.n, title: x.title, artist: x.artist, duration: x.duration, thumb: x.thumb, url: x.url, by: x.by, source: x.source });
-  return { channel: login, enabled: cfg.enabled, paused: Q.paused, source: cfg.source, cmd: cfg.cmd,
+  return { channel: login, enabled: cfg.enabled, paused: Q.paused, source: cfg.source, cmd: cfg.cmd, search: cfg.source === 'spotify' || !!ytSearch,
     current: Q.current && pick(Q.current), queue: Q.items.map(pick), history: Q.history.slice(0, 10).map(pick) };
 }
